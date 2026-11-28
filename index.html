@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e293b">
+<title>SID — Sistem Informasi Desa</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{ --sb-bg:#1e293b; --sb-hover:#334155; --sb-active:#2563eb;
+         --nav-h:64px; --head-h:56px; --clr-L:#2563eb; --clr-P:#db2777; }
+  *{ -webkit-tap-highlight-color: transparent; }
+  html{ -webkit-text-size-adjust: 100%; }
+  body{ background:#f1f5f9; font-family: system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:16px; line-height:1.5; color:#0f172a;
+        padding-bottom: env(safe-area-inset-bottom); }
+  input, select, textarea, button{ font-size:16px !important; }
+  .min-w-0{ min-width: 0 !important; }
+
+  /* LOGIN */
+  .login-wrapper{ min-height:100vh; min-height:100dvh; display:flex;
+                  align-items:center; justify-content:center;
+                  background:linear-gradient(135deg,#1e3a8a,#3730a3 55%,#5b21b6);
+                  padding:1.25rem; }
+  .login-card{ max-width:920px; width:100%; background:#fff; border-radius:1rem;
+               overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,.3); }
+  .login-side{ background:linear-gradient(160deg,#1e3a8a,#3730a3); color:#e0e7ff;
+               padding:2.25rem 2rem; }
+  .login-side h3{ color:#fff; font-weight:700; }
+  .btn-demo{ background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25);
+             color:#e0e7ff; text-align:left; border-radius:.6rem;
+             padding:.75rem .9rem; margin-bottom:.5rem; width:100%;
+             transition:.15s; font-size:.9rem; }
+  .btn-demo:hover{ background:rgba(255,255,255,.22); color:#fff; }
+  .btn-demo strong{ color:#fff; display:block; margin-bottom:2px; }
+
+  /* APP */
+  .app{ display:flex; min-height:100vh; min-height:100dvh; }
+  .sidebar{ width:260px; background:var(--sb-bg); color:#cbd5e1; flex:0 0 260px;
+            position:sticky; top:0; height:100vh; height:100dvh;
+            display:flex; flex-direction:column; padding:1rem .75rem; }
+  .sidebar .brand{ color:#fff; font-weight:700; padding:.5rem .75rem 1rem;
+                   border-bottom:1px solid #334155; margin-bottom:1rem; font-size:1.05rem; }
+  .sidebar .brand small{ display:block; font-weight:400; font-size:.72rem; color:#94a3b8; }
+  .user-card{ background:#0f172a; border-radius:.6rem; padding:.75rem;
+              margin-bottom:1rem; display:flex; gap:.65rem; align-items:center; }
+  .user-card .avatar{ width:42px; height:42px; border-radius:50%;
+                      background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff;
+                      display:flex; align-items:center; justify-content:center;
+                      font-weight:700; font-size:1rem; flex-shrink:0; }
+  .user-card .uname{ font-size:.9rem; font-weight:600; color:#fff; line-height:1.2; }
+  .user-card .urole{ font-size:.72rem; }
+  .user-card .uscope{ font-size:.7rem; color:#94a3b8; margin-top:.2rem; }
+  .side-link{ display:flex; align-items:center; gap:.6rem; padding:.7rem .85rem;
+              border-radius:.5rem; color:#cbd5e1; text-decoration:none;
+              font-size:.92rem; margin-bottom:.3rem; transition:.15s; cursor:pointer; }
+  .side-link:hover{ background:var(--sb-hover); color:#fff; }
+  .side-link.active{ background:var(--sb-active); color:#fff; font-weight:600; }
+  .side-link .ico{ width:20px; text-align:center; font-size:1.05rem; }
+  .side-link.logout{ margin-top:auto; color:#fca5a5; }
+  .side-link.logout:hover{ background:#7f1d1d; color:#fff; }
+  .main{ flex:1 1 auto; min-width:0; padding:1.25rem 1.5rem 3rem; }
+
+  .card{ border:0; box-shadow:0 2px 10px rgba(0,0,0,.07); border-radius:.75rem; }
+  .card-body{ padding:1.1rem 1.15rem; }
+  h4{ font-size:1.3rem; }
+  .form-label{ font-weight:600; font-size:.92rem; }
+  .form-control, .form-select{ padding:.65rem .8rem; border-radius:.5rem; }
+  .btn{ padding:.55rem .9rem; border-radius:.5rem; font-weight:600; }
+  .btn-sm{ padding:.4rem .65rem; font-size:.85rem; }
+  .btn-icon{ display:inline-flex; align-items:center; gap:.35rem; }
+
+  .badge-status{ font-weight:600; padding:.4em .75em; font-size:.75rem; }
+  .badge-status-aktif{ background:#dcfce7; color:#166534; }
+  .badge-status-tidak_aktif{ background:#fee2e2; color:#991b1b; }
+  .badge-sex-L{ background:#dbeafe; color:#1d4ed8; font-weight:600; padding:.35em .7em; }
+  .badge-sex-P{ background:#fce7f3; color:#be185d; font-weight:600; padding:.35em .7em; }
+  .chip{ display:inline-block; padding:.15em .55em; border-radius:.35rem;
+         font-size:.72rem; background:#eef2f7; color:#475569; }
+  .ortu-line{ font-size:.75rem; color:#64748b; line-height:1.3; }
+  .row-inactive{ opacity:.65; } .row-inactive:hover{ opacity:.85; }
+
+  .scope-banner{ background:linear-gradient(90deg,#eff6ff,#e0e7ff);
+                 border-left:4px solid #2563eb; border-radius:.5rem;
+                 padding:.7rem 1rem; font-size:.88rem; margin-bottom:1rem; }
+  .scope-banner .lbl{ font-weight:700; color:#1e3a8a; }
+
+  .stat-section-head{ display:flex; justify-content:space-between; align-items:center;
+                      padding:.5rem .75rem; border-radius:.5rem; margin-bottom:.75rem; }
+  .stat-section-head.aktif{ background:linear-gradient(90deg,#dcfce7,#f0fdf4); }
+  .stat-section-head.tidak{ background:linear-gradient(90deg,#fee2e2,#fef2f2); }
+  .stat-section-head .lbl{ font-weight:800; font-size:.92rem; }
+  .stat-section-head .tot{ font-weight:800; font-size:1.15rem; }
+
+  .legend-gender{ display:flex; align-items:center; gap:.85rem;
+                  font-size:.78rem; color:#475569; margin-bottom:.75rem; }
+  .legend-gender .dot{ display:inline-block; width:10px; height:10px;
+                       border-radius:50%; margin-right:.3rem; vertical-align:middle; }
+  .dot-L{ background:var(--clr-L); } .dot-P{ background:var(--clr-P); }
+
+  .btn-download{ padding:.35rem .7rem; font-size:.78rem; font-weight:600;
+                 background:#10b981; color:#fff; border:0; border-radius:.4rem;
+                 display:inline-flex; align-items:center; gap:.3rem;
+                 cursor:pointer; transition:.15s; white-space:nowrap; }
+  .btn-download:hover{ background:#059669; color:#fff; }
+  .btn-download:active{ transform:scale(.97); }
+  .btn-download-lg{ padding:.55rem 1rem; font-size:.9rem; }
+
+  .stat-card-head{ display:flex; justify-content:space-between; align-items:center;
+                   gap:.5rem; margin-bottom:.85rem; flex-wrap:wrap; }
+  .stat-card-head h6{ margin:0; }
+
+  .gender-bar-row{ margin-bottom:.85rem; }
+  .gender-bar-row .header{ display:flex; justify-content:space-between;
+                           align-items:center; gap:.5rem; margin-bottom:.3rem; flex-wrap:wrap; }
+  .gender-bar-row .lbl-name{ font-weight:600; font-size:.9rem; flex:1; min-width:0; }
+  .gender-bar-row .lbl-val{ font-size:.78rem; color:#475569; white-space:nowrap; }
+  .gender-bar-row .lbl-val b{ color:#0f172a; font-size:.88rem; }
+  .gender-bar-row .lbl-val .l{ color:var(--clr-L); font-weight:600; }
+  .gender-bar-row .lbl-val .p{ color:var(--clr-P); font-weight:600; }
+  .gender-bar-row .bar-bg{ height:14px; background:#e2e8f0; border-radius:7px; overflow:hidden; }
+  .gender-bar-row .bar-fill{ display:flex; height:100%; transition:width .4s ease; }
+  .gender-bar-row .bar-L{ background:linear-gradient(180deg,#3b82f6,#2563eb); }
+  .gender-bar-row .bar-P{ background:linear-gradient(180deg,#ec4899,#db2777); }
+
+  .table thead th{ background:#eef2f7; font-size:.78rem; text-transform:uppercase;
+                   letter-spacing:.04em; white-space:nowrap; color:#475569; }
+  .table td{ font-size:.9rem; vertical-align:middle; }
+
+  .filter-tabs{ display:flex; gap:.35rem; flex-wrap:wrap; margin-bottom:.75rem; }
+  .filter-tabs .tab-btn{ border:1px solid #cbd5e1; background:#fff; color:#475569;
+                         padding:.5rem .85rem; border-radius:.55rem; font-size:.85rem;
+                         font-weight:600; cursor:pointer; transition:.15s;
+                         display:inline-flex; align-items:center; gap:.35rem; }
+  .filter-tabs .tab-btn.active{ background:#2563eb; color:#fff; border-color:#2563eb; }
+
+  /* MOBILE */
+  .mobile-header{ position:fixed; top:0; left:0; right:0; height:var(--head-h);
+                  background:var(--sb-bg); color:#fff; display:flex;
+                  align-items:center; justify-content:space-between;
+                  padding:0 12px; z-index:1030; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  .mobile-header .mh-brand{ font-weight:700; font-size:1.05rem; }
+  .mh-avatar{ width:40px; height:40px; border-radius:50%;
+              background:linear-gradient(135deg,#2563eb,#7c3aed); color:#fff;
+              display:flex; align-items:center; justify-content:center;
+              font-weight:700; border:0; cursor:pointer; }
+  .mobile-nav{ position:fixed; left:0; right:0; bottom:0; height:var(--nav-h);
+               background:#fff; border-top:1px solid #e2e8f0; display:flex;
+               z-index:1030; padding-bottom: env(safe-area-inset-bottom); }
+  .mob-nav-item{ flex:1; display:flex; flex-direction:column; align-items:center;
+                 justify-content:center; gap:2px; color:#64748b; text-decoration:none;
+                 font-size:.72rem; font-weight:600; min-height:52px; border:0;
+                 background:transparent; cursor:pointer; }
+  .mob-nav-item .ico{ font-size:1.4rem; line-height:1; }
+  .mob-nav-item.active{ color:#2563eb; }
+
+  /* UTIL */
+  .toast-container{ bottom: 80px !important; z-index: 2000; }
+  .spinner-overlay{ position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:1999;
+                    display:flex; align-items:center; justify-content:center; }
+  .status-opt{ display:flex; align-items:center; gap:.65rem; width:100%;
+               text-align:left; padding:.7rem .9rem; margin-bottom:.5rem;
+               border:2px solid #e2e8f0; border-radius:.6rem; background:#fff;
+               cursor:pointer; transition:.15s; }
+  .status-opt:hover{ border-color:#93c5fd; background:#f0f9ff; }
+  .status-opt.active{ border-color:#2563eb; background:#eff6ff; }
+  .status-opt .opt-ico{ font-size:1.4rem; line-height:1; flex-shrink:0; }
+  .status-opt .opt-title{ font-weight:700; font-size:.92rem; color:#0f172a; }
+  .status-opt .opt-desc{ font-size:.78rem; color:#64748b; margin-top:1px; }
+
+  @media (max-width: 767.98px){
+    .sidebar{ display:none !important; }
+    .main{ padding: calc(var(--head-h) + 14px) 14px calc(var(--nav-h) + 20px); }
+    .login-side{ padding:1.5rem 1.1rem; }
+    .login-side h3{ font-size:1.4rem; }
+    .table-responsive table thead{ display:none; }
+    .table-responsive table, .table-responsive table tbody,
+    .table-responsive table tr, .table-responsive table td{ display:block; width:100%; border:0; }
+    .table-responsive table tr{ background:#fff; border:1px solid #e2e8f0;
+                                border-radius:.75rem; padding:.85rem .95rem;
+                                margin-bottom:.75rem; }
+    .table-responsive table tr.row-inactive{ background:#f8fafc; }
+    .table-responsive table td{ padding:.3rem 0; text-align:left !important;
+                                display:flex; justify-content:space-between;
+                                align-items:center; gap:12px; border:0; }
+    .table-responsive table td[data-label]::before{ content: attr(data-label);
+                                                    font-weight:600; color:#94a3b8;
+                                                    font-size:.72rem;
+                                                    text-transform:uppercase;
+                                                    flex-shrink:0; }
+    .table-responsive table td.cell-main{ display:block; padding:0 0 .5rem;
+                                          border-bottom:1px solid #f1f5f9;
+                                          margin-bottom:.4rem; font-size:1rem; font-weight:700; }
+    .table-responsive table td.cell-main::before{ display:none; }
+    .table-responsive table td.cell-actions{ padding-top:.7rem; margin-top:.5rem;
+                                             border-top:1px solid #f1f5f9;
+                                             justify-content:flex-end !important;
+                                             gap:.5rem !important; flex-wrap:wrap; }
+    .table-responsive table td.cell-actions::before{ display:none; }
+  }
+  @media (min-width: 768px){
+    .mobile-header, .mobile-nav{ display:none !important; }
+    .toast-container{ bottom: 0 !important; }
+  }
+  .modal-fullscreen-md-down{}
+  @media (max-width: 767.98px){
+    .modal-fullscreen-md-down .modal-dialog{ height: 100vh; height: 100dvh;
+                                             max-height: 100vh; max-height: 100dvh; margin: 0; }
+    .modal-fullscreen-md-down .modal-content{ height: 100%; max-height: 100vh;
+                                              max-height: 100dvh; border: 0; border-radius: 0; }
+    .modal-fullscreen-md-down .modal-body{ overflow-y: auto;
+                                           -webkit-overflow-scrolling: touch;
+                                           flex: 1 1 auto; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="view-login" class="login-wrapper">
+  <div class="login-card">
+    <div class="row g-0">
+      <div class="col-md-5 login-side d-flex flex-column">
+        <div class="mb-3">
+          <div style="font-size:2.25rem">🏛️</div>
+          <h3 class="mt-2 mb-1">SID Desa</h3>
+          <div class="small opacity-75">Sistem Informasi Desa</div>
+        </div>
+        <p class="small opacity-75 mb-3" style="line-height:1.55">
+          Portal pendataan warga berbasis NIK &amp; Kartu Keluarga.
+        </p>
+        <div class="mt-auto">
+          <div class="small fw-bold mb-2" style="color:#fff">🔎 Akun Demo:</div>
+          <button type="button" class="btn-demo" onclick="fillDemo()">
+            <strong>Admin Desa — Budi Santoso</strong>
+            NIK: 3201010101800001 · KK: 3201012501010001
+          </button>
+        </div>
+      </div>
+      <div class="col-md-7 p-4 p-md-5 d-flex flex-column justify-content-center">
+        <h4 class="fw-bold mb-1">Masuk ke Sistem</h4>
+        <p class="text-muted small mb-4">Masukkan NIK dan Nomor Kartu Keluarga sesuai data Anda.</p>
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label">NIK <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-lg" id="loginNik"
+                   maxlength="16" inputmode="numeric" placeholder="16 digit NIK" autocomplete="off">
+            <div class="invalid-feedback">NIK harus 16 digit angka.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">No. Kartu Keluarga <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-lg" id="loginNokk"
+                   maxlength="16" inputmode="numeric" placeholder="16 digit No. KK" autocomplete="off">
+            <div class="invalid-feedback">No. KK harus 16 digit angka.</div>
+          </div>
+          <div id="loginError" class="alert alert-danger py-2 px-3 small d-none"></div>
+          <button type="submit" class="btn btn-primary btn-lg w-100 mt-2" style="padding:.85rem">
+            Masuk →
+          </button>
+        </form>
+        <div class="text-muted small mt-4">ℹ️ Hak akses ditentukan otomatis dari jabatan & alamat KK Anda.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="view-app" class="app d-none">
+  <header class="mobile-header d-md-none">
+    <div class="mh-brand">🏛️ SID Desa</div>
+    <button class="mh-avatar" id="btnProfileTop" aria-label="Profil"><span id="mhAvatar">?</span></button>
+  </header>
+
+  <aside class="sidebar">
+    <div class="brand">🏛️ SID Desa<small>Sistem Informasi Desa</small></div>
+    <div class="user-card">
+      <div class="avatar" id="userAvatar">?</div>
+      <div class="flex-grow-1 min-w-0">
+        <div class="uname text-truncate" id="userName">—</div>
+        <div class="urole" id="userRole">—</div>
+        <div class="uscope" id="userScope">—</div>
+      </div>
+    </div>
+    <nav class="flex-grow-1 d-flex flex-column">
+      <a class="side-link active" data-view="dashboard"><span class="ico">🏠</span> Beranda</a>
+      <a class="side-link" data-view="warga"><span class="ico">👥</span> Warga</a>
+      <a class="side-link" data-view="keluarga"><span class="ico">🏘️</span> Keluarga</a>
+      <a class="side-link logout" id="btnLogout"><span class="ico">🚪</span> Keluar</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dashboard" class="view">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <h4 class="fw-bold mb-0">Beranda</h4>
+          <small class="text-muted">Ringkasan data pada cakupan akses Anda</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <span class="badge text-bg-primary" id="badgeScope">—</span>
+          <button type="button" class="btn-download btn-download-lg" id="btnDownloadAll">
+            📥 Download Semua Statistik
+          </button>
+        </div>
+      </div>
+
+      <div class="scope-banner" id="scopeBanner"></div>
+
+      <div class="legend-gender">
+        <span><span class="dot dot-L"></span> <b>Laki-laki</b></span>
+        <span><span class="dot dot-P"></span> <b>Perempuan</b></span>
+        <span class="text-muted" style="margin-left:auto">Panjang bar = jumlah relatif</span>
+      </div>
+
+      <!-- Statistik Warga -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3">👥 Statistik Warga</h6>
+          <div class="stat-section-head aktif">
+            <span class="lbl text-success">✅ WARGA AKTIF</span>
+            <span class="tot text-success">
+              <span id="totalWargaAktif">0</span>
+              <small class="fw-normal" style="font-size:.7rem">orang</small>
+            </span>
+          </div>
+          <div id="barsWargaAktif" class="mb-3"></div>
+
+          <div class="stat-section-head tidak">
+            <span class="lbl text-danger">⭕ WARGA TIDAK AKTIF</span>
+            <span class="tot text-danger">
+              <span id="totalWargaTidak">0</span>
+              <small class="fw-normal" style="font-size:.7rem">orang</small>
+            </span>
+          </div>
+          <div id="barsWargaTidak"></div>
+        </div>
+      </div>
+
+      <!-- Statistik Keluarga -->
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3">🏘️ Statistik Keluarga</h6>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="stat-section-head aktif">
+                <span class="lbl text-success">✅ KK AKTIF</span>
+                <span class="tot text-success">
+                  <span id="totalKKAktif">0</span>
+                  <small class="fw-normal" style="font-size:.7rem">KK</small>
+                </span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="stat-section-head tidak">
+                <span class="lbl text-danger">⭕ KK TIDAK AKTIF</span>
+                <span class="tot text-danger">
+                  <span id="totalKKTidak">0</span>
+                  <small class="fw-normal" style="font-size:.7rem">KK</small>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistik Agama & Status Perkawinan -->
+      <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="stat-card-head">
+                <h6 class="fw-bold">🕌 Statistik Agama <small class="text-muted fw-normal">(warga aktif)</small></h6>
+                <button type="button" class="btn-download" data-download="agama">📥 Excel</button>
+              </div>
+              <div id="statAgama"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="stat-card-head">
+                <h6 class="fw-bold">💍 Statistik Status Perkawinan <small class="text-muted fw-normal">(warga aktif)</small></h6>
+                <button type="button" class="btn-download" data-download="status_perkawinan">📥 Excel</button>
+              </div>
+              <div id="statStatusPerkawinan"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistik Pendidikan & Pekerjaan -->
+      <div class="row g-3 mb-3">
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="stat-card-head">
+                <h6 class="fw-bold">📚 Statistik Pendidikan <small class="text-muted fw-normal">(warga aktif)</small></h6>
+                <button type="button" class="btn-download" data-download="pendidikan">📥 Excel</button>
+              </div>
+              <div id="statPendidikan"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <div class="stat-card-head">
+                <h6 class="fw-bold">💼 Statistik Pekerjaan <small class="text-muted fw-normal">(warga aktif)</small></h6>
+                <button type="button" class="btn-download" data-download="pekerjaan">📥 Excel</button>
+              </div>
+              <div id="statPekerjaan"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistik Umur -->
+      <div class="card">
+        <div class="card-body">
+          <div class="stat-card-head">
+            <h6 class="fw-bold">🎂 Statistik Umur <small class="text-muted fw-normal">(warga aktif)</small></h6>
+            <button type="button" class="btn-download" data-download="umur">📥 Excel</button>
+          </div>
+          <div id="statUmur"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WARGA ============ -->
+    <section id="view-warga" class="view d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <h4 class="fw-bold mb-0">Data Warga</h4>
+          <small class="text-muted" id="subtitleWarga">—</small>
+        </div>
+        <button class="btn btn-primary btn-icon" id="btnTambahWarga">➕ Tambah Warga</button>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="filter-tabs" id="filterWarga">
+            <button class="tab-btn active" data-filter="all">📋 Semua <span class="badge text-bg-secondary ms-1" id="cntWAll">0</span></button>
+            <button class="tab-btn" data-filter="aktif">✅ Aktif <span class="badge text-bg-secondary ms-1" id="cntWAktif">0</span></button>
+            <button class="tab-btn" data-filter="tidak_aktif">⭕ Tidak Aktif <span class="badge text-bg-secondary ms-1" id="cntWTidak">0</span></button>
+          </div>
+          <div class="row g-2 mb-3 align-items-center">
+            <div class="col-12 col-md-6">
+              <input type="search" id="qWarga" class="form-control"
+                     placeholder="🔍 Cari NIK / Nama / Pekerjaan / Agama...">
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="perPageWarga" class="form-select">
+                <option value="10" selected>10 / halaman</option>
+                <option value="25">25 / halaman</option>
+                <option value="50">50 / halaman</option>
+                <option value="100">100 / halaman</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 text-md-end">
+              <span class="badge text-bg-secondary" id="badgeWarga">0 data</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr>
+                <th style="width:45px" class="d-none d-md-table-cell">#</th>
+                <th class="d-none d-md-table-cell">NIK</th>
+                <th>Nama</th>
+                <th>Status</th>
+                <th class="d-none d-lg-table-cell">JK</th>
+                <th class="d-none d-lg-table-cell">Agama</th>
+                <th class="d-none d-lg-table-cell">Status Kawin</th>
+                <th class="d-none d-lg-table-cell">Pekerjaan</th>
+                <th class="text-end">Aksi</th>
+              </tr></thead>
+              <tbody id="tbodyWarga"></tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+            <small class="text-muted" id="infoWarga"></small>
+            <nav><ul class="pagination pagination-sm mb-0" id="pagerWarga"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KELUARGA ============ -->
+    <section id="view-keluarga" class="view d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+          <h4 class="fw-bold mb-0">Data Keluarga</h4>
+          <small class="text-muted" id="subtitleKeluarga">—</small>
+        </div>
+        <button class="btn btn-primary btn-icon" id="btnTambahKeluarga">➕ Tambah Keluarga</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="filter-tabs" id="filterKeluarga">
+            <button class="tab-btn active" data-filter="all">📋 Semua <span class="badge text-bg-secondary ms-1" id="cntKAll">0</span></button>
+            <button class="tab-btn" data-filter="aktif">✅ Aktif <span class="badge text-bg-secondary ms-1" id="cntKAktif">0</span></button>
+            <button class="tab-btn" data-filter="tidak_aktif">⭕ Tidak Aktif <span class="badge text-bg-secondary ms-1" id="cntKTidak">0</span></button>
+          </div>
+          <div class="row g-2 mb-3 align-items-center">
+            <div class="col-12 col-md-6">
+              <input type="search" id="qKeluarga" class="form-control"
+                     placeholder="🔍 Cari No. KK / Kepala Keluarga / Alamat...">
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="perPageKeluarga" class="form-select">
+                <option value="10" selected>10 / halaman</option>
+                <option value="25">25 / halaman</option>
+                <option value="50">50 / halaman</option>
+                <option value="100">100 / halaman</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3 text-md-end">
+              <span class="badge text-bg-secondary" id="badgeKeluarga">0 data</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr>
+                <th style="width:45px" class="d-none d-md-table-cell">#</th>
+                <th class="d-none d-md-table-cell">No. KK</th>
+                <th>Kepala Keluarga</th>
+                <th>Status</th>
+                <th class="text-center">Anggota</th>
+                <th class="d-none d-lg-table-cell">Alamat</th>
+                <th class="d-none d-lg-table-cell">RT/RW</th>
+                <th class="text-end">Aksi</th>
+              </tr></thead>
+              <tbody id="tbodyKeluarga"></tbody>
+            </table>
+          </div>
+          <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+            <small class="text-muted" id="infoKeluarga"></small>
+            <nav><ul class="pagination pagination-sm mb-0" id="pagerKeluarga"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-nav d-md-none">
+    <a class="mob-nav-item active" data-view="dashboard"><span class="ico">🏠</span> Beranda</a>
+    <a class="mob-nav-item" data-view="warga"><span class="ico">👥</span> Warga</a>
+    <a class="mob-nav-item" data-view="keluarga"><span class="ico">🏘️</span> Keluarga</a>
+    <button class="mob-nav-item" id="btnProfileBottom"><span class="ico">👤</span> Profil</button>
+  </nav>
+</div>
+
+<!-- ================= MODAL WARGA ================= -->
+<div class="modal fade modal-fullscreen-md-down" id="modalWarga" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="formWarga" novalidate class="d-flex flex-column h-100" style="min-height:0">
+        <div class="modal-header">
+          <h5 class="modal-title" id="titleWarga">Tambah Warga</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <h6 class="text-uppercase text-muted small fw-bold mb-2">Data Pribadi</h6>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">NIK <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="p_nik" maxlength="16" inputmode="numeric">
+              <div class="invalid-feedback" id="err_p_nik"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="p_nama" maxlength="100">
+              <div class="invalid-feedback" id="err_p_nama"></div>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
+              <select class="form-select" id="p_sex">
+                <option value="">-- Pilih --</option>
+                <option value="L">Laki-laki</option>
+                <option value="P">Perempuan</option>
+              </select>
+              <div class="invalid-feedback" id="err_p_sex"></div>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label">Tempat Lahir <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="p_tempat_lahir" maxlength="60">
+              <div class="invalid-feedback" id="err_p_tempat_lahir"></div>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="p_tanggal_lahir">
+              <div class="invalid-feedback" id="err_p_tanggal_lahir"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Agama <span class="text-danger">*</span></label>
+              <select class="form-select" id="p_agama">
+                <option value="">-- Pilih --</option>
+              </select>
+              <div class="invalid-feedback" id="err_p_agama"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Status Perkawinan <span class="text-danger">*</span></label>
+              <select class="form-select" id="p_status_perkawinan">
+                <option value="">-- Pilih --</option>
+              </select>
+              <div class="invalid-feedback" id="err_p_status_perkawinan"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Pendidikan <span class="text-danger">*</span></label>
+              <select class="form-select" id="p_pendidikan"></select>
+              <div class="invalid-feedback" id="err_p_pendidikan"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Pekerjaan <span class="text-danger">*</span></label>
+              <select class="form-select" id="p_pekerjaan"></select>
+              <div class="invalid-feedback" id="err_p_pekerjaan"></div>
+            </div>
+          </div>
+
+          <h6 class="text-uppercase text-muted small fw-bold mb-2">Data Orang Tua</h6>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">Nama Ayah <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="p_nama_ayah" maxlength="100">
+              <div class="invalid-feedback" id="err_p_nama_ayah"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">NIK Ayah <span class="text-muted">(opsional)</span></label>
+              <input type="text" class="form-control" id="p_nik_ayah" maxlength="16" inputmode="numeric">
+              <div class="invalid-feedback" id="err_p_nik_ayah"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Nama Ibu <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="p_nama_ibu" maxlength="100">
+              <div class="invalid-feedback" id="err_p_nama_ibu"></div>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">NIK Ibu <span class="text-muted">(opsional)</span></label>
+              <input type="text" class="form-control" id="p_nik_ibu" maxlength="16" inputmode="numeric">
+              <div class="invalid-feedback" id="err_p_nik_ibu"></div>
+            </div>
+          </div>
+
+          <h6 class="text-uppercase text-muted small fw-bold mb-2">Kependudukan &amp; SHDK</h6>
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+              <label class="form-label">SHDK <span class="text-danger">*</span></label>
+              <select class="form-select" id="p_shdk">
+                <option value="">-- Pilih SHDK --</option>
+              </select>
+              <div class="form-text small">Status Hubungan Dalam Keluarga</div>
+              <div class="invalid-feedback" id="err_p_shdk"></div>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Kartu Keluarga <span class="text-danger">*</span></label>
+              <select class="form-select" id="p_nokk"></select>
+              <div class="invalid-feedback" id="err_p_nokk"></div>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Jabatan <span class="text-muted" id="jabatanNote" style="font-size:.78rem"></span></label>
+              <select class="form-select" id="p_jabatan">
+                <option value="">— Warga Biasa —</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="wrapAlasanTambah">
+            <h6 class="text-uppercase text-muted small fw-bold mb-2">Alasan Ditambahkan</h6>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label">Status Awal <span class="text-danger">*</span></label>
+                <select class="form-select" id="p_status_jenis">
+                  <option value="lahir">👶 Lahir di desa ini</option>
+                  <option value="datang">🚚 Datang (pindah masuk)</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label">Tanggal Kejadian</label>
+                <input type="date" class="form-control" id="p_status_tanggal">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Keterangan <span class="text-muted">(opsional)</span></label>
+                <input type="text" class="form-control" id="p_status_keterangan" maxlength="200">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary px-4" id="btnSubmitWarga">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL KELUARGA ================= -->
+<div class="modal fade modal-fullscreen-md-down" id="modalKeluarga" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="formKeluarga" novalidate class="d-flex flex-column h-100" style="min-height:0">
+        <div class="modal-header">
+          <h5 class="modal-title" id="titleKeluarga">Tambah Keluarga</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">No. Kartu Keluarga <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="k_nokk" maxlength="16" inputmode="numeric">
+              <div class="invalid-feedback" id="err_k_nokk"></div>
+            </div>
+            <div class="col-6">
+              <label class="form-label">RT <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="k_rt" maxlength="3" inputmode="numeric">
+              <div class="invalid-feedback" id="err_k_rt"></div>
+            </div>
+            <div class="col-6">
+              <label class="form-label">RW <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="k_rw" maxlength="3" inputmode="numeric">
+              <div class="invalid-feedback" id="err_k_rw"></div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="k_alamat" rows="2" maxlength="200"></textarea>
+              <div class="invalid-feedback" id="err_k_alamat"></div>
+            </div>
+            <div class="col-12" id="wrapStatusKeluarga" style="display:none">
+              <div class="alert alert-info py-2 px-3 small mb-0">
+                ℹ️ Keluarga baru otomatis berstatus <b>✅ Aktif</b>.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary px-4" id="btnSubmitKeluarga">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL DETAIL KK ================= -->
+<div class="modal fade modal-fullscreen-md-down" id="modalDetail" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold">Detail Kartu Keluarga</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary btn-sm" id="btnAddAnggota">➕ Tambah Anggota</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL STATUS ================= -->
+<div class="modal fade modal-fullscreen-md-down" id="modalStatus" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="formStatus" novalidate class="d-flex flex-column h-100" style="min-height:0">
+        <div class="modal-header">
+          <h5 class="modal-title" id="titleStatus">Ubah Status</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div id="statusTargetInfo" class="bg-light rounded p-3 mb-3"></div>
+          <h6 class="text-uppercase text-muted small fw-bold mb-2">Pilih Status Baru</h6>
+          <div id="statusOptions"></div>
+          <div class="row g-3 mt-1">
+            <div class="col-12 col-md-6">
+              <label class="form-label">Tanggal Kejadian <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="s_tanggal">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Keterangan <span class="text-danger" id="ketReq">*</span></label>
+              <textarea class="form-control" id="s_keterangan" rows="2" maxlength="200"
+                        placeholder="Contoh: Meninggal karena sakit, pindah ke luar kota, dll."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary px-4" id="btnSubmitStatus">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL HAPUS ================= -->
+<div class="modal fade" id="modalHapus" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title">⚠️ Konfirmasi Hapus</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="hapusTeks"></div>
+        <div class="text-muted small mt-2">Tindakan ini <b>tidak dapat dibatalkan</b>.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-danger px-4" id="btnHapus">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL PROFIL ================= -->
+<div class="modal fade" id="modalProfil" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title">👤 Profil Saya</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <div class="mx-auto mb-3" id="profilAvatar"
+             style="width:72px;height:72px;border-radius:50%;
+                    background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;
+                    display:flex;align-items:center;justify-content:center;
+                    font-weight:700;font-size:1.6rem">?</div>
+        <h5 class="fw-bold mb-1" id="profilNama">—</h5>
+        <div id="profilJabatan" class="mb-3">—</div>
+        <div class="text-start bg-light rounded p-3 small">
+          <div class="d-flex justify-content-between mb-1"><span class="text-muted">NIK</span><b id="profilNik">—</b></div>
+          <div class="d-flex justify-content-between mb-1"><span class="text-muted">No. KK</span><b id="profilNokk">—</b></div>
+          <div class="d-flex justify-content-between"><span class="text-muted">Cakupan</span><b id="profilScope">—</b></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+        <button type="button" class="btn btn-danger px-4" id="btnLogout2">🚪 Keluar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Spinner & Toast -->
+<div class="spinner-overlay d-none" id="spinner">
+  <div class="spinner-border text-light" style="width:3rem;height:3rem" role="status"></div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ============================================================
+   0. KONFIGURASI
+   ============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbxz4Q9zJWdc-csqkmnJ8mq1P6SgExFTKG7nkDbQr-BUfba6z43YFlVPuFN6B0HL33zfAQ/exec',
+  TOKEN_KEY: 'sid_v6_token',
+  RETRY_MAX: 3,
+  RETRY_DELAY: 1000,
+  PER_PAGE_OPTIONS: [10, 25, 50, 100]
+};
+
+/* ============================================================
+   1. STATE
+   ============================================================ */
+const state = {
+  token: null,
+  user: null,
+  master: {},
+  masterMap: {},
+  keluargaAll: [],
+  stats: null,
+  view: 'dashboard',
+  warga: { page:1, perPage:10, q:'', filter:'all', totalPages:1, total:0 },
+  keluarga: { page:1, perPage:10, q:'', filter:'all', totalPages:1, total:0 },
+  editing: null,
+  statusTarget: null,
+  deleteTarget: null,
+  detailNokk: null
+};
+
+const modals = {};
+
+/* ============================================================
+   2. UTIL
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const dec = v => { try { return decodeURIComponent(v == null ? '' : v); } catch(_) { return v || ''; } };
+const enc = v => encodeURIComponent(String(v == null ? '' : v));
+const val = id => { const el = $(id); return el ? el.value.trim() : ''; };
+const todayISO = () => new Date().toISOString().slice(0,10);
+const fmtDate = iso => {
+  if (!iso) return '-';
+  const s = String(iso).split('-');
+  return s.length === 3 ? `${s[2]}-${s[1]}-${s[0]}` : iso;
+};
+const escapeHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+function getModal(id) {
+  if (!modals[id]) modals[id] = new bootstrap.Modal($(id));
+  return modals[id];
+}
+function showSpinner(on) { $('spinner').classList.toggle('d-none', !on); }
+
+function toast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = `toast align-items-center text-bg-${type} border-0`;
+  el.innerHTML = `<div class="d-flex"><div class="toast-body">${escapeHtml(msg)}</div>
+    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+  $('toastArea').appendChild(el);
+  new bootstrap.Toast(el, { delay: 3500 }).show();
+  el.addEventListener('hidden.bs.toast', () => el.remove());
+}
+
+/* ============================================================
+   3. API LAYER — text/plain, pipe-delimited, retry BUSY
+   ============================================================ */
+function parseResp(text) {
+  const r = { status:'OK', message:'', error:'', retryAfter:0,
+              obj:{}, tables:{}, page:null };
+  if (!text) return r;
+  for (const line of String(text).split('\n')) {
+    if (!line) continue;
+    const p = line.split('|');
+    switch (p[0]) {
+      case 'S': r.status = p[1] || 'OK'; break;
+      case 'M': r.message = dec(p[1]); break;
+      case 'E': r.error = dec(p[1]); break;
+      case 'O': r.obj[dec(p[1])] = dec(p[2]); break;
+      case 'P': r.page = {
+        page: parseInt(p[1],10)||1, perPage: parseInt(p[2],10)||10,
+        total: parseInt(p[3],10)||0, totalPages: parseInt(p[4],10)||1
+      }; break;
+      case 'H': {
+        const name = dec(p[1]);
+        r.tables[name] = { headers: p.slice(2).map(dec), rows: [] };
+        break;
+      }
+      case 'R': {
+        if (p.length === 2) {
+          r.retryAfter = parseInt(p[1],10) || 1000;
+        } else {
+          const name = dec(p[1]);
+          if (!r.tables[name]) r.tables[name] = { headers:[], rows:[] };
+          r.tables[name].rows.push(p.slice(2).map(dec));
+        }
+        break;
+      }
+    }
+  }
+  return r;
+}
+
+async function api(action, params = {}, retry = 0) {
+  const body = new URLSearchParams(Object.assign({ action }, params)).toString();
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const r = parseResp(text);
+    if (r.status === 'BUSY' && retry < CONFIG.RETRY_MAX) {
+      await new Promise(x => setTimeout(x, r.retryAfter || CONFIG.RETRY_DELAY));
+      return api(action, params, retry + 1);
+    }
+    return r;
+  } catch (err) {
+    return { status:'NETERR', error: err.message || 'Gagal koneksi ke server' };
+  }
+}
+
+/* ============================================================
+   4. MASTER + KELUARGA CACHE
+   ============================================================ */
+async function loadMaster() {
+  const r = await api('master');
+  if (r.status !== 'OK') throw new Error(r.error || 'Gagal memuat master');
+  state.master = {};
+  state.masterMap = {};
+  for (const name in r.tables) {
+    const t = r.tables[name];
+    state.master[name] = t.rows.map(row => {
+      const o = {}; t.headers.forEach((h,i) => o[h] = row[i]); return o;
+    });
+    state.masterMap[name] = {};
+    state.master[name].forEach(o => {
+      const key = o.kode || o.label;
+      if (key) state.masterMap[name][key] = o;
+    });
+  }
+}
+
+async function loadAllKeluarga() {
+  const all = [];
+  let page = 1, guard = 0;
+  while (guard++ < 25) {
+    const r = await api('listkeluarga', {
+      token: state.token, page, perPage: 100, filter: 'all', q: ''
+    });
+    if (r.status !== 'OK') break;
+    const t = r.tables.keluarga;
+    if (!t) break;
+    t.rows.forEach(row => {
+      const o = {}; t.headers.forEach((h,i) => o[h] = row[i]); all.push(o);
+    });
+    if (!r.page || page >= r.page.totalPages) break;
+    page++;
+  }
+  state.keluargaAll = all;
+}
+
+/* ============================================================
+   5. AUTH
+   ============================================================ */
+function fillDemo() {
+  $('loginNik').value = '3201010101800001';
+  $('loginNokk').value = '3201012501010001';
+}
+
+async function doLogin(nik, nokk) {
+  showSpinner(true);
+  try {
+    const r = await api('login', { nik, nokk });
+    if (r.status !== 'OK') {
+      $('loginError').textContent = r.error || 'Login gagal';
+      $('loginError').classList.remove('d-none');
+      return;
+    }
+    state.token = r.obj.token;
+    state.user = r.obj;
+    sessionStorage.setItem(CONFIG.TOKEN_KEY, state.token);
+    await loadMaster();
+    await loadAllKeluarga();
+    showApp();
+    await Promise.all([loadStats(), loadWarga(), loadKeluarga()]);
+  } catch (err) {
+    $('loginError').textContent = err.message;
+    $('loginError').classList.remove('d-none');
+  } finally {
+    showSpinner(false);
+  }
+}
+
+async function doLogout() {
+  if (!confirm('Yakin ingin keluar?')) return;
+  showSpinner(true);
+  try { if (state.token) await api('logout', { token: state.token }); } catch(_) {}
+  state.token = null; state.user = null;
+  state.master = {}; state.masterMap = {};
+  state.keluargaAll = []; state.stats = null;
+  sessionStorage.removeItem(CONFIG.TOKEN_KEY);
+  $('view-app').classList.add('d-none');
+  $('view-login').classList.remove('d-none');
+  $('loginForm').reset();
+  $('loginError').classList.add('d-none');
+  showSpinner(false);
+}
+
+/* ============================================================
+   6. APP SHELL
+   ============================================================ */
+function scopeLabel(u) {
+  if (u.scope_type === 'all') return 'Semua data desa';
+  if (u.scope_type === 'rw')  return 'RW ' + u.scope_rw;
+  if (u.scope_type === 'rt')  return 'RT ' + u.scope_rt + ' / RW ' + u.scope_rw;
+  return 'Keluarga sendiri';
+}
+
+function showApp() {
+  $('view-login').classList.add('d-none');
+  $('view-app').classList.remove('d-none');
+  const u = state.user;
+  const initial = (u.nama || '?').charAt(0).toUpperCase();
+  $('userAvatar').textContent = initial;
+  $('mhAvatar').textContent = initial;
+  $('userName').textContent = u.nama || '—';
+  const roleLabel = u.role === 'admin_desa' ? 'Admin Desa'
+                  : u.role === 'petugas' ? 'Petugas' : 'Warga';
+  const color = u.role === 'admin_desa' ? 'danger'
+              : u.role === 'petugas' ? 'warning' : 'secondary';
+  $('userRole').innerHTML = `<span class="badge text-bg-${color}" style="font-size:.68rem">${
+    escapeHtml(u.jabatan || roleLabel)}</span>`;
+  const lbl = scopeLabel(u);
+  $('userScope').textContent = '📍 ' + lbl;
+  $('badgeScope').textContent = lbl;
+  $('scopeBanner').innerHTML = `<span class="lbl">Cakupan akses Anda:</span> ${escapeHtml(lbl)}`;
+  $('subtitleWarga').textContent = 'Cakupan: ' + lbl;
+  $('subtitleKeluarga').textContent = 'Cakupan: ' + lbl;
+  const canWrite = u.role !== 'penduduk';
+  $('btnTambahWarga').style.display = canWrite ? '' : 'none';
+  $('btnTambahKeluarga').style.display = canWrite ? '' : 'none';
+  showView('dashboard');
+}
+
+function showView(name) {
+  state.view = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.add('d-none'));
+  const el = $('view-' + name);
+  if (el) el.classList.remove('d-none');
+  document.querySelectorAll('[data-view]').forEach(l =>
+    l.classList.toggle('active', l.dataset.view === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   7. DASHBOARD
+   ============================================================ */
+async function loadStats() {
+  const r = await api('stats', { token: state.token });
+  if (r.status !== 'OK') { toast(r.error || 'Gagal memuat statistik', 'danger'); return; }
+
+  const sum = {};
+  (r.tables.summary?.rows || []).forEach(row => { sum[row[0]] = row[1]; });
+  $('totalWargaAktif').textContent = sum.warga_aktif || 0;
+  $('totalWargaTidak').textContent = sum.warga_tidak_aktif || 0;
+  $('totalKKAktif').textContent = sum.kk_aktif || 0;
+  $('totalKKTidak').textContent = sum.kk_tidak_aktif || 0;
+
+  const toArr = (table, labelFn) => (r.tables[table]?.rows || []).map(row => ({
+    label: labelFn ? labelFn(row[0]) : row[0],
+    L: parseInt(row[1],10) || 0,
+    P: parseInt(row[2],10) || 0
+  }));
+
+  state.stats = {
+    summary: sum,
+    warga_aktif_jenis: toArr('warga_aktif_jenis',
+      k => (state.masterMap.status_jenis_warga[k]?.label) || k),
+    warga_tidak_jenis: toArr('warga_tidak_jenis',
+      k => (state.masterMap.status_jenis_warga[k]?.label) || k),
+    agama: toArr('agama'),
+    status_perkawinan: toArr('status_perkawinan'),
+    pendidikan: toArr('pendidikan'),
+    pekerjaan: toArr('pekerjaan'),
+    umur: toArr('umur')
+  };
+
+  renderBars('barsWargaAktif', state.stats.warga_aktif_jenis);
+  renderBars('barsWargaTidak', state.stats.warga_tidak_jenis);
+  renderBars('statAgama', state.stats.agama);
+  renderBars('statStatusPerkawinan', state.stats.status_perkawinan);
+  renderBars('statPendidikan', state.stats.pendidikan);
+  renderBars('statPekerjaan', state.stats.pekerjaan);
+  renderBars('statUmur', state.stats.umur);
+}
+
+function renderBars(containerId, entries) {
+  const el = $(containerId);
+  if (!el) return;
+  const total = entries.reduce((s,x) => s + x.L + x.P, 0);
+  if (!entries.length || total === 0) {
+    el.innerHTML = '<div class="text-muted small text-center py-3">Belum ada data</div>';
+    return;
+  }
+  const max = Math.max(1, ...entries.map(x => x.L + x.P));
+  el.innerHTML = entries.map(x => {
+    const t = x.L + x.P;
+    const wPct = Math.min(100, (t / max) * 100);
+    const Lp = t ? (x.L / t * 100) : 0;
+    const Pp = t ? (x.P / t * 100) : 0;
+    return `<div class="gender-bar-row">
+      <div class="header">
+        <span class="lbl-name">${escapeHtml(x.label)}</span>
+        <span class="lbl-val"><b>${t}</b> ·
+          <span class="l">L:${x.L}</span> ·
+          <span class="p">P:${x.P}</span></span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${wPct}%">
+        ${x.L ? `<div class="bar-L" style="width:${Lp}%"></div>` : ''}
+        ${x.P ? `<div class="bar-P" style="width:${Pp}%"></div>` : ''}
+      </div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   8. WARGA LIST
+   ============================================================ */
+async function loadWarga() {
+  showSpinner(true);
+  try {
+    const r = await api('listwarga', {
+      token: state.token,
+      page: state.warga.page,
+      perPage: state.warga.perPage,
+      filter: state.warga.filter,
+      q: state.warga.q
+    });
+    if (r.status !== 'OK') { toast(r.error || 'Gagal memuat', 'danger'); return; }
+    state.warga.page = r.page?.page || 1;
+    state.warga.total = r.page?.total || 0;
+    state.warga.totalPages = r.page?.totalPages || 1;
+    renderWargaTable(r.tables.warga || { headers:[], rows:[] });
+  } finally { showSpinner(false); }
+}
+
+function renderWargaTable(tbl) {
+  const tbody = $('tbodyWarga');
+  const H = tbl.headers;
+  const rows = tbl.rows;
+  const canWrite = state.user.role !== 'penduduk';
+  const canDelete = state.user.role === 'admin_desa';
+  const canStatus = state.user.role !== 'penduduk';
+
+  $('badgeWarga').textContent = state.warga.total + ' data';
+  $('infoWarga').textContent = state.warga.total
+    ? `Menampilkan ${(state.warga.page - 1) * state.warga.perPage + 1}–${Math.min(state.warga.page * state.warga.perPage, state.warga.total)} dari ${state.warga.total}`
+    : 'Tidak ada data';
+  renderPager('pagerWarga', state.warga.page, state.warga.totalPages, p => {
+    state.warga.page = p; loadWarga();
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-4">Tidak ada data pada filter ini.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((row, i) => {
+    const o = {}; H.forEach((h,k) => o[h] = row[k]);
+    const num = (state.warga.page - 1) * state.warga.perPage + i + 1;
+    const spLabel = state.masterMap.status_perkawinan?.[o.status_perkawinan]?.label || o.status_perkawinan || '-';
+    const inactive = o.status !== 'aktif';
+    return `<tr class="${inactive ? 'row-inactive' : ''}">
+      <td class="d-none d-md-table-cell">${num}</td>
+      <td class="d-none d-md-table-cell text-nowrap">${escapeHtml(o.nik)}</td>
+      <td class="cell-main">${escapeHtml(o.nama)}
+        <div class="d-md-none small text-muted fw-normal mt-1">NIK: ${escapeHtml(o.nik)} · ${o.sex}</div></td>
+      <td data-label="Status">${badgeStatusWarga(o)}</td>
+      <td class="d-none d-lg-table-cell"><span class="badge ${o.sex === 'L' ? 'badge-sex-L' : 'badge-sex-P'}">${o.sex}</span></td>
+      <td class="d-none d-lg-table-cell">${escapeHtml(o.agama || '-')}</td>
+      <td class="d-none d-lg-table-cell"><span class="chip">${escapeHtml(spLabel)}</span></td>
+      <td class="d-none d-lg-table-cell">${escapeHtml(o.pekerjaan || '-')}</td>
+      <td class="cell-actions text-nowrap">
+        ${canStatus ? `<button class="btn btn-sm btn-outline-info" data-act="status" data-id="${o.id}">🔄</button>` : ''}
+        ${canWrite ? `<button class="btn btn-sm btn-outline-warning" data-act="edit" data-id="${o.id}">✏️</button>` : ''}
+        ${canDelete ? `<button class="btn btn-sm btn-outline-danger" data-act="del" data-id="${o.id}">🗑️</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.act, id = btn.dataset.id;
+      const row = rows.find(r => {
+        const o = {}; H.forEach((h,k) => o[h] = r[k]);
+        return o.id === id;
+      });
+      if (!row) return;
+      const obj = {}; H.forEach((h,k) => obj[h] = row[k]);
+      if (act === 'edit') openWargaForm(obj);
+      else if (act === 'status') openStatusWarga(obj);
+      else if (act === 'del') confirmDeleteWarga(obj);
+    });
+  });
+}
+
+function badgeStatusWarga(o) {
+  if (o.status === 'aktif') {
+    const lbl = state.masterMap.status_jenis_warga?.[o.status_jenis]?.label || o.status_jenis;
+    const icon = o.status_jenis === 'lahir' ? '👶' : o.status_jenis === 'datang' ? '🚚' : '✅';
+    return `<span class="badge badge-status badge-status-aktif">✅ Aktif</span>
+      <div class="small text-muted mt-1" style="font-size:.72rem">${icon} ${escapeHtml(lbl)}</div>`;
+  }
+  const map = {
+    meninggal: '⚰️ Meninggal', pindah: '📦 Pindah', lainnya: '❓ Lainnya'
+  };
+  const lbl = map[o.status_jenis] || '⭕ Tidak Aktif';
+  return `<span class="badge badge-status badge-status-tidak_aktif">⭕ Tidak Aktif</span>
+    <div class="small text-muted mt-1" style="font-size:.72rem">${lbl}</div>`;
+}
+
+/* ============================================================
+   9. KELUARGA LIST
+   ============================================================ */
+async function loadKeluarga() {
+  showSpinner(true);
+  try {
+    const r = await api('listkeluarga', {
+      token: state.token,
+      page: state.keluarga.page,
+      perPage: state.keluarga.perPage,
+      filter: state.keluarga.filter,
+      q: state.keluarga.q
+    });
+    if (r.status !== 'OK') { toast(r.error || 'Gagal memuat', 'danger'); return; }
+    state.keluarga.page = r.page?.page || 1;
+    state.keluarga.total = r.page?.total || 0;
+    state.keluarga.totalPages = r.page?.totalPages || 1;
+    renderKeluargaTable(r.tables.keluarga || { headers:[], rows:[] });
+  } finally { showSpinner(false); }
+}
+
+function renderKeluargaTable(tbl) {
+  const tbody = $('tbodyKeluarga');
+  const H = tbl.headers;
+  const rows = tbl.rows;
+  const canWrite = state.user.role !== 'penduduk';
+  const canDelete = state.user.role === 'admin_desa';
+  const canStatus = state.user.role !== 'penduduk';
+
+  $('badgeKeluarga').textContent = state.keluarga.total + ' data';
+  $('infoKeluarga').textContent = state.keluarga.total
+    ? `Menampilkan ${(state.keluarga.page - 1) * state.keluarga.perPage + 1}–${Math.min(state.keluarga.page * state.keluarga.perPage, state.keluarga.total)} dari ${state.keluarga.total}`
+    : 'Tidak ada data';
+  renderPager('pagerKeluarga', state.keluarga.page, state.keluarga.totalPages, p => {
+    state.keluarga.page = p; loadKeluarga();
+  });
+
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada data pada filter ini.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((row, i) => {
+    const o = {}; H.forEach((h,k) => o[h] = row[k]);
+    const num = (state.keluarga.page - 1) * state.keluarga.perPage + i + 1;
+    const inactive = o.status !== 'aktif';
+    return `<tr class="${inactive ? 'row-inactive' : ''}">
+      <td class="d-none d-md-table-cell">${num}</td>
+      <td class="d-none d-md-table-cell text-nowrap">${escapeHtml(o.nokk)}</td>
+      <td class="cell-main">${escapeHtml(o.kepala_nama || '—')}
+        <div class="d-md-none small text-muted fw-normal mt-1">KK: ${escapeHtml(o.nokk)}</div></td>
+      <td data-label="Status">${badgeStatusKK(o)}</td>
+      <td class="text-center" data-label="Anggota">
+        <span class="badge text-bg-primary">${o.jumlah_anggota} orang</span></td>
+      <td class="d-none d-lg-table-cell">${escapeHtml(o.alamat || '-')}</td>
+      <td class="d-none d-lg-table-cell text-nowrap">${escapeHtml(o.rt)}/${escapeHtml(o.rw)}</td>
+      <td class="cell-actions text-nowrap">
+        <button class="btn btn-sm btn-outline-primary" data-act="detail" data-id="${o.id}">👁️</button>
+        ${canStatus ? `<button class="btn btn-sm btn-outline-info" data-act="status" data-id="${o.id}">🔄</button>` : ''}
+        ${canWrite ? `<button class="btn btn-sm btn-outline-warning" data-act="edit" data-id="${o.id}">✏️</button>` : ''}
+        ${canDelete ? `<button class="btn btn-sm btn-outline-danger" data-act="del" data-id="${o.id}">🗑️</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('button[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.act, id = btn.dataset.id;
+      const row = rows.find(r => {
+        const o = {}; H.forEach((h,k) => o[h] = r[k]);
+        return o.id === id;
+      });
+      if (!row) return;
+      const obj = {}; H.forEach((h,k) => obj[h] = row[k]);
+      if (act === 'detail') openDetailKK(obj.nokk);
+      else if (act === 'edit') openKeluargaForm(obj);
+      else if (act === 'status') openStatusKeluarga(obj);
+      else if (act === 'del') confirmDeleteKeluarga(obj);
+    });
+  });
+}
+
+function badgeStatusKK(o) {
+  if (o.status === 'aktif') return `<span class="badge badge-status badge-status-aktif">✅ Aktif</span>`;
+  const map = { pindah: '📦 Pindah', lainnya: '❓ Lainnya' };
+  const lbl = map[o.status_jenis] || '⭕ Tidak Aktif';
+  return `<span class="badge badge-status badge-status-tidak_aktif">⭕ Tidak Aktif</span>
+    <div class="small text-muted mt-1" style="font-size:.72rem">${lbl}</div>`;
+}
+
+/* ============================================================
+   10. PAGINATION UI
+   ============================================================ */
+function renderPager(id, page, totalPages, onGo) {
+  const el = $(id); if (!el) return;
+  const nums = [];
+  if (totalPages <= 7) for (let i=1; i<=totalPages; i++) nums.push(i);
+  else if (page <= 4) nums.push(1,2,3,4,5,'…',totalPages);
+  else if (page >= totalPages-3) nums.push(1,'…',totalPages-4,totalPages-3,totalPages-2,totalPages-1,totalPages);
+  else nums.push(1,'…',page-1,page,page+1,'…',totalPages);
+
+  let html = `<li class="page-item ${page===1?'disabled':''}"><a class="page-link" href="#" data-p="${page-1}">&laquo;</a></li>`;
+  nums.forEach(n => {
+    html += n === '…'
+      ? `<li class="page-item disabled"><span class="page-link">…</span></li>`
+      : `<li class="page-item ${n===page?'active':''}"><a class="page-link" href="#" data-p="${n}">${n}</a></li>`;
+  });
+  html += `<li class="page-item ${page===totalPages?'disabled':''}"><a class="page-link" href="#" data-p="${page+1}">&raquo;</a></li>`;
+  el.innerHTML = html;
+  el.querySelectorAll('a[data-p]').forEach(a => {
+    a.addEventListener('click', ev => {
+      ev.preventDefault();
+      if (a.closest('.page-item').classList.contains('disabled')) return;
+      const p = parseInt(a.dataset.p, 10);
+      if (p && p !== page) onGo(p);
+    });
+  });
+}
+
+/* ============================================================
+   11. FORM WARGA
+   ============================================================ */
+function populateFormSelects() {
+  const buildOpts = (arr, valueField, labelFn) => ['<option value="">-- Pilih --</option>']
+    .concat((arr || []).map(o => {
+      const v = valueField ? o[valueField] : o.label;
+      const l = labelFn ? labelFn(o) : o.label;
+      return `<option value="${escapeHtml(v)}">${escapeHtml(l)}</option>`;
+    })).join('');
+
+  $('p_agama').innerHTML = buildOpts(state.master.agama);
+  $('p_status_perkawinan').innerHTML = buildOpts(
+    state.master.status_perkawinan, 'kode',
+    o => `${o.kode} — ${o.label}`);
+  $('p_pendidikan').innerHTML = buildOpts(state.master.pendidikan);
+  $('p_pekerjaan').innerHTML = buildOpts(state.master.pekerjaan);
+  $('p_jabatan').innerHTML = '<option value="">— Warga Biasa —</option>'
+    + (state.master.jabatan || []).map(o =>
+        `<option value="${escapeHtml(o.label)}">${escapeHtml(o.label)}${
+          o.level === 'admin_desa' ? ' (Admin Desa)' : ' (Petugas)'}</option>`).join('');
+
+  updateShdkOptions();
+  updateNokkOptions();
+}
+
+function updateShdkOptions() {
+  const sex = val('p_sex');
+  const cur = val('p_shdk');
+  const list = (state.master.shdk || []).filter(s =>
+    !s.sex_wajib || !sex || s.sex_wajib === sex);
+  $('p_shdk').innerHTML = '<option value="">-- Pilih SHDK --</option>'
+    + list.map(s =>
+        `<option value="${escapeHtml(s.kode)}">${escapeHtml(s.kode)} — ${escapeHtml(s.label)}</option>`).join('');
+  if (cur) $('p_shdk').value = cur;
+}
+
+function updateNokkOptions(selected) {
+  $('p_nokk').innerHTML = '<option value="">-- Pilih Kartu Keluarga --</option>'
+    + state.keluargaAll.map(k => {
+        const lbl = `${k.nokk} — ${k.kepala_nama || 'tanpa kepala'} (RT ${k.rt}/RW ${k.rw})${
+          k.status !== 'aktif' ? ' ⭕' : ''}`;
+        return `<option value="${escapeHtml(k.nokk)}">${escapeHtml(lbl)}</option>`;
+      }).join('');
+  if (selected) $('p_nokk').value = selected;
+}
+
+function clearFormErrors() {
+  document.querySelectorAll('#modalWarga .is-invalid, #modalKeluarga .is-invalid')
+    .forEach(el => el.classList.remove('is-invalid'));
+  document.querySelectorAll('#modalWarga .invalid-feedback, #modalKeluarga .invalid-feedback')
+    .forEach(el => { el.textContent = ''; el.style.display = ''; });
+}
+
+function openWargaForm(obj) {
+  clearFormErrors();
+  state.editing = obj || null;
+  populateFormSelects();
+
+  const isAdmin = state.user.role === 'admin_desa';
+  if (obj) {
+    $('titleWarga').textContent = 'Ubah Data Warga';
+    $('wrapAlasanTambah').style.display = 'none';
+    $('p_nik').value = obj.nik || '';
+    $('p_nama').value = obj.nama || '';
+    $('p_sex').value = obj.sex || '';
+    $('p_tempat_lahir').value = obj.tempat_lahir || '';
+    $('p_tanggal_lahir').value = obj.tanggal_lahir || '';
+    updateShdkOptions();
+    $('p_shdk').value = obj.shdk || '';
+    $('p_agama').value = obj.agama || '';
+    $('p_status_perkawinan').value = obj.status_perkawinan || '';
+    $('p_pendidikan').value = obj.pendidikan || '';
+    $('p_pekerjaan').value = obj.pekerjaan || '';
+    $('p_nama_ayah').value = obj.nama_ayah || '';
+    $('p_nik_ayah').value = obj.nik_ayah || '';
+    $('p_nama_ibu').value = obj.nama_ibu || '';
+    $('p_nik_ibu').value = obj.nik_ibu || '';
+    updateNokkOptions(obj.nokk);
+    $('p_jabatan').value = obj.jabatan || '';
+    $('p_jabatan').disabled = !isAdmin;
+    $('jabatanNote').textContent = isAdmin ? '' : '(hanya admin desa)';
+  } else {
+    $('titleWarga').textContent = 'Tambah Warga';
+    $('wrapAlasanTambah').style.display = '';
+    $('formWarga').reset();
+    populateFormSelects();
+    $('p_status_tanggal').value = todayISO();
+    $('p_status_jenis').value = 'lahir';
+    $('p_jabatan').disabled = !isAdmin;
+    $('jabatanNote').textContent = isAdmin ? '' : '(hanya admin desa)';
+  }
+  getModal('modalWarga').show();
+  setTimeout(() => $('p_nik').focus(), 300);
+}
+
+async function submitWarga(ev) {
+  ev.preventDefault();
+  clearFormErrors();
+  const isAdmin = state.user.role === 'admin_desa';
+  const obj = {
+    token: state.token,
+    nik: val('p_nik'),
+    nama: val('p_nama'),
+    sex: val('p_sex'),
+    tempat_lahir: val('p_tempat_lahir'),
+    tanggal_lahir: val('p_tanggal_lahir'),
+    agama: val('p_agama'),
+    status_perkawinan: val('p_status_perkawinan'),
+    pendidikan: val('p_pendidikan'),
+    pekerjaan: val('p_pekerjaan'),
+    nama_ayah: val('p_nama_ayah'),
+    nik_ayah: val('p_nik_ayah'),
+    nama_ibu: val('p_nama_ibu'),
+    nik_ibu: val('p_nik_ibu'),
+    shdk: val('p_shdk'),
+    nokk: val('p_nokk'),
+    jabatan: isAdmin ? val('p_jabatan') : ''
+  };
+  if (state.editing) obj.id = state.editing.id;
+  else {
+    obj.status_jenis = val('p_status_jenis');
+    obj.status_tanggal = val('p_status_tanggal');
+    obj.status_keterangan = val('p_status_keterangan');
+  }
+
+  let ok = true;
+  const setErr = (id, msg) => {
+    const el = $(id); if (!el) return;
+    el.classList.add('is-invalid');
+    const fb = $('err_' + id);
+    if (fb) { fb.textContent = msg; fb.style.display = 'block'; }
+    ok = false;
+  };
+  if (!/^\d{16}$/.test(obj.nik))   setErr('p_nik', 'NIK harus 16 digit.');
+  if (!obj.nama)                    setErr('p_nama', 'Wajib diisi.');
+  if (!obj.sex)                     setErr('p_sex', 'Wajib dipilih.');
+  if (!obj.tempat_lahir)            setErr('p_tempat_lahir', 'Wajib diisi.');
+  if (!obj.tanggal_lahir)           setErr('p_tanggal_lahir', 'Wajib diisi.');
+  if (!obj.agama)                   setErr('p_agama', 'Wajib dipilih.');
+  if (!obj.status_perkawinan)       setErr('p_status_perkawinan', 'Wajib dipilih.');
+  if (!obj.pendidikan)              setErr('p_pendidikan', 'Wajib dipilih.');
+  if (!obj.pekerjaan)               setErr('p_pekerjaan', 'Wajib dipilih.');
+  if (!obj.nama_ayah)               setErr('p_nama_ayah', 'Wajib diisi.');
+  if (!obj.nama_ibu)                setErr('p_nama_ibu', 'Wajib diisi.');
+  if (!obj.shdk)                    setErr('p_shdk', 'Wajib dipilih.');
+  if (!obj.nokk)                    setErr('p_nokk', 'Wajib dipilih.');
+  if (obj.nik_ayah && !/^\d{16}$/.test(obj.nik_ayah)) setErr('p_nik_ayah', '16 digit.');
+  if (obj.nik_ibu && !/^\d{16}$/.test(obj.nik_ibu)) setErr('p_nik_ibu', '16 digit.');
+  if (!ok) return;
+
+  $('btnSubmitWarga').disabled = true;
+  try {
+    const r = await api('savewarga', obj);
+    if (r.status !== 'OK') { toast(r.error || 'Gagal', 'danger'); return; }
+    toast(r.message || 'Berhasil', 'success');
+    getModal('modalWarga').hide();
+    await Promise.all([loadWarga(), loadKeluarga(), loadStats()]);
+    await loadAllKeluarga();
+  } finally { $('btnSubmitWarga').disabled = false; }
+}
+
+/* ============================================================
+   12. FORM KELUARGA
+   ============================================================ */
+function openKeluargaForm(obj) {
+  clearFormErrors();
+  state.editing = obj || null;
+  if (obj) {
+    $('titleKeluarga').textContent = 'Ubah Data Keluarga';
+    $('wrapStatusKeluarga').style.display = 'none';
+    $('k_nokk').value = obj.nokk || '';
+    $('k_nokk').readOnly = true;
+    $('k_rt').value = obj.rt || '';
+    $('k_rw').value = obj.rw || '';
+    $('k_alamat').value = obj.alamat || '';
+    const petugas = state.user.role === 'petugas';
+    $('k_rt').readOnly = petugas;
+    $('k_rw').readOnly = petugas;
+  } else {
+    $('titleKeluarga').textContent = 'Tambah Keluarga';
+    $('wrapStatusKeluarga').style.display = '';
+    $('formKeluarga').reset();
+    $('k_nokk').readOnly = false;
+    if (state.user.role === 'petugas') {
+      if (state.user.scope_type === 'rt') {
+        $('k_rt').value = state.user.scope_rt;
+        $('k_rw').value = state.user.scope_rw;
+        $('k_rt').readOnly = true; $('k_rw').readOnly = true;
+      } else if (state.user.scope_type === 'rw') {
+        $('k_rw').value = state.user.scope_rw;
+        $('k_rw').readOnly = true;
+      }
+    }
+  }
+  getModal('modalKeluarga').show();
+  setTimeout(() => $('k_nokk').focus(), 300);
+}
+
+async function submitKeluarga(ev) {
+  ev.preventDefault();
+  clearFormErrors();
+  const obj = {
+    token: state.token,
+    nokk: val('k_nokk'),
+    rt: val('k_rt'),
+    rw: val('k_rw'),
+    alamat: val('k_alamat')
+  };
+  if (state.editing) obj.id = state.editing.id;
+
+  let ok = true;
+  const setErr = (id, msg) => {
+    const el = $(id); if (!el) return;
+    el.classList.add('is-invalid');
+    const fb = $('err_' + id);
+    if (fb) { fb.textContent = msg; fb.style.display = 'block'; }
+    ok = false;
+  };
+  if (!/^\d{16}$/.test(obj.nokk))       setErr('k_nokk', '16 digit.');
+  if (!/^\d{1,3}$/.test(obj.rt))        setErr('k_rt', 'Wajib (angka).');
+  if (!/^\d{1,3}$/.test(obj.rw))        setErr('k_rw', 'Wajib (angka).');
+  if (!obj.alamat)                       setErr('k_alamat', 'Wajib diisi.');
+  if (!ok) return;
+
+  $('btnSubmitKeluarga').disabled = true;
+  try {
+    const r = await api('savekeluarga', obj);
+    if (r.status !== 'OK') { toast(r.error || 'Gagal', 'danger'); return; }
+    toast(r.message || 'Berhasil', 'success');
+    getModal('modalKeluarga').hide();
+    await Promise.all([loadKeluarga(), loadStats()]);
+    await loadAllKeluarga();
+  } finally { $('btnSubmitKeluarga').disabled = false; }
+}
+
+/* ============================================================
+   13. STATUS
+   ============================================================ */
+function renderStatusOptions(options, selected) {
+  $('statusOptions').innerHTML = options.map(o => `
+    <button type="button" class="status-opt ${o.kode===selected?'active':''}" data-kode="${o.kode}">
+      <span class="opt-ico">${o.icon}</span>
+      <div class="opt-body">
+        <div class="opt-title">${o.title}</div>
+        <div class="opt-desc">${o.desc}</div>
+      </div>
+    </button>`).join('');
+  $('statusOptions').dataset.selected = selected;
+  $('statusOptions').querySelectorAll('button[data-kode]').forEach(b => {
+    b.addEventListener('click', () => {
+      $('statusOptions').querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      $('statusOptions').dataset.selected = b.dataset.kode;
+      const needKet = ['meninggal','pindah','lainnya'].includes(b.dataset.kode);
+      $('ketReq').style.visibility = needKet ? 'visible' : 'hidden';
+    });
+  });
+}
+
+function openStatusWarga(o) {
+  state.statusTarget = { kind:'warga', obj:o };
+  $('titleStatus').textContent = 'Ubah Status Warga';
+  $('statusTargetInfo').innerHTML = `<b>${escapeHtml(o.nama)}</b><br>
+    <span class="text-muted small">NIK: ${escapeHtml(o.nik)} · Status: ${escapeHtml(o.status)}</span>`;
+  renderStatusOptions([
+    { kode:'lahir',     icon:'👶', title:'Lahir',     desc:'Warga baru lahir di desa ini' },
+    { kode:'datang',    icon:'🚚', title:'Datang',    desc:'Pindah masuk ke desa' },
+    { kode:'meninggal', icon:'⚰️', title:'Meninggal', desc:'Warga meninggal dunia' },
+    { kode:'pindah',    icon:'📦', title:'Pindah',    desc:'Pindah ke luar desa' },
+    { kode:'lainnya',   icon:'❓', title:'Lainnya',   desc:'Alasan lain (isi keterangan)' }
+  ], 'lahir');
+  $('s_tanggal').value = todayISO();
+  $('s_keterangan').value = '';
+  $('ketReq').style.visibility = 'hidden';
+  getModal('modalStatus').show();
+}
+
+function openStatusKeluarga(o) {
+  state.statusTarget = { kind:'keluarga', obj:o };
+  $('titleStatus').textContent = 'Ubah Status Keluarga';
+  $('statusTargetInfo').innerHTML = `<b>KK ${escapeHtml(o.nokk)}</b><br>
+    <span class="text-muted small">Kepala: ${escapeHtml(o.kepala_nama || '—')} · ${o.jumlah_anggota} anggota</span>`;
+  renderStatusOptions([
+    { kode:'pindah',  icon:'🚚', title:'Pindah Keluarga', desc:'Seluruh anggota ikut pindah' },
+    { kode:'lainnya', icon:'❓', title:'Lainnya',         desc:'Alasan lain (isi keterangan)' }
+  ], 'pindah');
+  $('s_tanggal').value = todayISO();
+  $('s_keterangan').value = '';
+  $('ketReq').style.visibility = 'visible';
+  getModal('modalStatus').show();
+}
+
+async function submitStatus(ev) {
+  ev.preventDefault();
+  if (!state.statusTarget) return;
+  const jenis = $('statusOptions').dataset.selected;
+  const tanggal = val('s_tanggal');
+  const keterangan = val('s_keterangan');
+  if (!jenis) { toast('Pilih status baru', 'warning'); return; }
+  if (['meninggal','pindah','lainnya'].includes(jenis) && !keterangan) {
+    toast('Keterangan wajib diisi.', 'warning'); return;
+  }
+  $('btnSubmitStatus').disabled = true;
+  try {
+    const action = state.statusTarget.kind === 'warga'
+      ? 'changestatuswarga' : 'changestatuskeluarga';
+    const r = await api(action, {
+      token: state.token, id: state.statusTarget.obj.id,
+      jenis, tanggal, keterangan
+    });
+    if (r.status !== 'OK') { toast(r.error || 'Gagal', 'danger'); return; }
+    toast(r.message || 'Status diperbarui', 'success');
+    getModal('modalStatus').hide();
+    await Promise.all([loadWarga(), loadKeluarga(), loadStats()]);
+  } finally { $('btnSubmitStatus').disabled = false; }
+}
+
+/* ============================================================
+   14. DETAIL KK
+   ============================================================ */
+async function openDetailKK(nokk) {
+  state.detailNokk = nokk;
+  showSpinner(true);
+  try {
+    const r = await api('detailkeluarga', { token: state.token, nokk });
+    if (r.status !== 'OK') { toast(r.error || 'Gagal memuat detail', 'danger'); return; }
+    const kk = r.tables.keluarga?.rows[0] || [];
+    const kkH = r.tables.keluarga?.headers || [];
+    const kkO = {}; kkH.forEach((h,i) => kkO[h] = kk[i]);
+    const anggota = r.tables.anggota || { headers:[], rows:[] };
+    const H = anggota.headers;
+
+    $('detailBody').innerHTML = `
+      <div class="mb-3 p-3 bg-light rounded">
+        <div class="row g-2 small">
+          <div class="col-md-6"><b>No. KK:</b> ${escapeHtml(kkO.nokk || '-')}</div>
+          <div class="col-md-6"><b>RT/RW:</b> ${escapeHtml(kkO.rt)} / ${escapeHtml(kkO.rw)}</div>
+          <div class="col-12"><b>Alamat:</b> ${escapeHtml(kkO.alamat || '-')}</div>
+        </div>
+      </div>
+      <h6 class="fw-bold">Anggota Keluarga (${anggota.rows.length})</h6>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr>
+            <th>#</th><th>NIK</th><th>Nama</th><th>JK</th>
+            <th>Agama</th><th>Status Kawin</th><th>SHDK</th><th>Status</th>
+          </tr></thead>
+          <tbody>${anggota.rows.map((row, i) => {
+            const o = {}; H.forEach((h,k) => o[h] = row[k]);
+            const shdk = state.masterMap.shdk?.[o.shdk]?.label || o.shdk;
+            const sp = state.masterMap.status_perkawinan?.[o.status_perkawinan]?.label || o.status_perkawinan || '-';
+            return `<tr>
+              <td>${i+1}</td>
+              <td class="text-nowrap small">${escapeHtml(o.nik)}</td>
+              <td>${escapeHtml(o.nama)}</td>
+              <td>${o.sex}</td>
+              <td class="small">${escapeHtml(o.agama || '-')}</td>
+              <td class="small">${escapeHtml(sp)}</td>
+              <td class="small">${escapeHtml(shdk)}</td>
+              <td><span class="badge ${o.status === 'aktif' ? 'badge-status-aktif' : 'badge-status-tidak_aktif'}">${o.status}</span></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>`;
+    getModal('modalDetail').show();
+  } finally { showSpinner(false); }
+}
+
+/* ============================================================
+   15. DELETE
+   ============================================================ */
+function confirmDeleteWarga(o) {
+  state.deleteTarget = { kind:'warga', obj:o };
+  $('hapusTeks').innerHTML = `Hapus warga <b>${escapeHtml(o.nama)}</b> (NIK ${escapeHtml(o.nik)})?`;
+  getModal('modalHapus').show();
+}
+function confirmDeleteKeluarga(o) {
+  state.deleteTarget = { kind:'keluarga', obj:o };
+  $('hapusTeks').innerHTML = `Hapus keluarga <b>KK ${escapeHtml(o.nokk)}</b>?`;
+  getModal('modalHapus').show();
+}
+async function doDelete() {
+  if (!state.deleteTarget) return;
+  const { kind, obj } = state.deleteTarget;
+  $('btnHapus').disabled = true;
+  try {
+    const action = kind === 'warga' ? 'deletewarga' : 'deletekeluarga';
+    const r = await api(action, { token: state.token, id: obj.id });
+    if (r.status !== 'OK') { toast(r.error || 'Gagal', 'danger'); return; }
+    toast(r.message || 'Dihapus', 'success');
+    getModal('modalHapus').hide();
+    if (kind === 'warga') await loadWarga();
+    else await loadKeluarga();
+    await Promise.all([loadStats(), loadAllKeluarga()]);
+  } finally { $('btnHapus').disabled = false; }
+}
+
+/* ============================================================
+   16. PROFIL
+   ============================================================ */
+function openProfil() {
+  const u = state.user;
+  $('profilAvatar').textContent = (u.nama || '?').charAt(0).toUpperCase();
+  $('profilNama').textContent = u.nama || '—';
+  $('profilNik').textContent = u.nik || '—';
+  $('profilNokk').textContent = u.nokk || '—';
+  $('profilScope').textContent = scopeLabel(u);
+  const roleLabel = u.role === 'admin_desa' ? 'Admin Desa'
+                  : u.role === 'petugas' ? 'Petugas' : 'Warga';
+  const color = u.role === 'admin_desa' ? 'danger'
+              : u.role === 'petugas' ? 'warning' : 'secondary';
+  $('profilJabatan').innerHTML = `<span class="badge text-bg-${color} px-3 py-2">${
+    escapeHtml(u.jabatan || roleLabel)}</span>`;
+  getModal('modalProfil').show();
+}
+
+/* ============================================================
+   17. EXCEL EXPORT (client-side)
+   ============================================================ */
+const XL_STYLE = `
+  <style>
+    table { border-collapse: collapse; margin-bottom: 20px; font-family: Arial,sans-serif; }
+    th { background:#2563eb; color:#fff; padding:8px 12px; text-align:left;
+         border:1px solid #1e40af; font-size:12px; }
+    td { padding:6px 12px; border:1px solid #cbd5e1; font-size:12px; }
+    h2 { color:#1e3a8a; font-family:Arial,sans-serif; border-bottom:2px solid #2563eb;
+         padding-bottom:6px; font-size:18px; }
+    h3 { color:#2563eb; font-family:Arial,sans-serif; margin-top:18px; font-size:14px; }
+    .meta { color:#64748b; font-size:11px; font-family:Arial,sans-serif; margin-bottom:14px; }
+    .num { text-align:center; }
+    .l { color:#1d4ed8; }
+    .p { color:#be185d; }
+    .total { font-weight:bold; }
+    .footer { color:#94a3b8; font-size:10px; margin-top:20px; }
+  </style>`;
+
+function buildXlStatSection(title, entries, total) {
+  let html = `<h3>${escapeHtml(title)}</h3><table>
+    <thead><tr>
+      <th>No</th><th>Kategori</th>
+      <th>Laki-laki</th><th>Perempuan</th><th>Total</th><th>%</th>
+    </tr></thead><tbody>`;
+  let sL = 0, sP = 0;
+  entries.forEach((e, i) => {
+    sL += e.L; sP += e.P;
+    const pct = total ? (e.L + e.P)/total*100 : 0;
+    html += `<tr>
+      <td class="num">${i+1}</td>
+      <td>${escapeHtml(e.label)}</td>
+      <td class="num l">${e.L}</td>
+      <td class="num p">${e.P}</td>
+      <td class="num total">${e.L + e.P}</td>
+      <td class="num">${pct.toFixed(1)}%</td>
+    </tr>`;
+  });
+  html += `<tr style="background:#eff6ff">
+    <td></td><td class="total">TOTAL</td>
+    <td class="num">${sL}</td>
+    <td class="num">${sP}</td>
+    <td class="num total">${sL + sP}</td>
+    <td class="num">${total ? '100.0%' : '0.0%'}</td>
+  </tr></tbody></table>`;
+  return html;
+}
+
+function buildXlSummary(s) {
+  const aktifL = (s.warga_aktif_jenis||[]).reduce((a,x)=>a+x.L,0);
+  const aktifP = (s.warga_aktif_jenis||[]).reduce((a,x)=>a+x.P,0);
+  const tidakL = (s.warga_tidak_jenis||[]).reduce((a,x)=>a+x.L,0);
+  const tidakP = (s.warga_tidak_jenis||[]).reduce((a,x)=>a+x.P,0);
+  return `<h3>👥 Ringkasan Warga</h3>
+  <table><thead><tr>
+    <th>Kategori</th><th>Laki-laki</th><th>Perempuan</th><th>Total</th>
+  </tr></thead><tbody>
+    <tr><td>Warga Aktif</td><td class="num l">${aktifL}</td><td class="num p">${aktifP}</td><td class="num total">${aktifL+aktifP}</td></tr>
+    <tr><td>Warga Tidak Aktif</td><td class="num l">${tidakL}</td><td class="num p">${tidakP}</td><td class="num total">${tidakL+tidakP}</td></tr>
+  </tbody></table>
+  <h3>🏘️ Ringkasan Keluarga</h3>
+  <table><thead><tr><th>Kategori</th><th>Jumlah</th></tr></thead><tbody>
+    <tr><td>KK Aktif</td><td class="num total">${s.summary?.kk_aktif || 0}</td></tr>
+    <tr><td>KK Tidak Aktif</td><td class="num total">${s.summary?.kk_tidak_aktif || 0}</td></tr>
+    <tr style="background:#eff6ff"><td class="total">TOTAL KK</td>
+      <td class="num total">${(+s.summary?.kk_aktif||0) + (+s.summary?.kk_tidak_aktif||0)}</td></tr>
+  </tbody></table>`;
+}
+
+function buildXlHeader(title) {
+  const u = state.user || {};
+  const aktif = state.stats?.summary?.warga_aktif || 0;
+  return `<h2>SID DESA — ${escapeHtml(title)}</h2>
+    <div class="meta">
+      Diunduh: ${todayISO()}<br>
+      Cakupan: ${escapeHtml(scopeLabel(u))}<br>
+      Oleh: ${escapeHtml(u.nama || '-')} · Build: v${escapeHtml(state.stats?.summary?.build_version || '3.3')}<br>
+      Total Warga Aktif: ${aktif} orang
+    </div>`;
+}
+
+function downloadExcel(section) {
+  if (!state.stats) { toast('Statistik belum dimuat.', 'warning'); return; }
+
+  let body = '';
+  let title = 'Statistik Desa';
+  const total = state.stats.summary?.warga_aktif || 0;
+
+  if (section === 'all') {
+    title = 'Statistik Lengkap';
+    body = buildXlSummary(state.stats);
+    body += buildXlStatSection('🕌 Agama', state.stats.agama, total);
+    body += buildXlStatSection('💍 Status Perkawinan', state.stats.status_perkawinan, total);
+    body += buildXlStatSection('📚 Pendidikan', state.stats.pendidikan, total);
+    body += buildXlStatSection('💼 Pekerjaan', state.stats.pekerjaan, total);
+    body += buildXlStatSection('🎂 Umur', state.stats.umur, total);
+  } else {
+    const map = {
+      agama: { title:'🕌 Agama', data: state.stats.agama },
+      status_perkawinan: { title:'💍 Status Perkawinan', data: state.stats.status_perkawinan },
+      pendidikan: { title:'📚 Pendidikan', data: state.stats.pendidikan },
+      pekerjaan: { title:'💼 Pekerjaan', data: state.stats.pekerjaan },
+      umur: { title:'🎂 Umur', data: state.stats.umur }
+    };
+    const cfg = map[section];
+    if (!cfg) return;
+    title = cfg.title.replace(/^[^\s]+\s/, '');
+    body = buildXlStatSection(cfg.title, cfg.data, total);
+  }
+
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+                       xmlns:x="urn:schemas-microsoft-com:office:excel">
+<head><meta charset="UTF-8">${XL_STYLE}</head>
+<body>
+  ${buildXlHeader(title)}
+  ${body}
+  <div class="footer">Dibuat otomatis oleh SID Desa — ${escapeHtml(state.user?.nama || '')}</div>
+</body></html>`;
+
+  const blob = new Blob(['\ufeff', html],
+    { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const slug = section === 'all' ? 'statistik-lengkap' : `statistik-${section}`;
+  a.href = url;
+  a.download = `sid-${slug}-${todayISO()}.xls`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('📥 File Excel berhasil diunduh.', 'success');
+}
+
+/* ============================================================
+   18. SESSION RESTORE
+   ============================================================ */
+async function tryRestore() {
+  const saved = sessionStorage.getItem(CONFIG.TOKEN_KEY);
+  if (!saved) return false;
+  showSpinner(true);
+  try {
+    const r = await api('me', { token: saved });
+    if (r.status !== 'OK') { sessionStorage.removeItem(CONFIG.TOKEN_KEY); return false; }
+    state.token = saved;
+    state.user = r.obj;
+    await loadMaster();
+    await loadAllKeluarga();
+    showApp();
+    await Promise.all([loadStats(), loadWarga(), loadKeluarga()]);
+    return true;
+  } catch (_) {
+    sessionStorage.removeItem(CONFIG.TOKEN_KEY);
+    return false;
+  } finally { showSpinner(false); }
+}
+
+/* ============================================================
+   19. EVENT LISTENERS
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', async () => {
+  // LOGIN
+  $('loginForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const nik = $('loginNik').value.trim();
+    const nokk = $('loginNokk').value.trim();
+    let ok = true;
+    $('loginNik').classList.toggle('is-invalid', !/^\d{16}$/.test(nik));
+    $('loginNokk').classList.toggle('is-invalid', !/^\d{16}$/.test(nokk));
+    if (!/^\d{16}$/.test(nik) || !/^\d{16}$/.test(nokk)) return;
+    $('loginError').classList.add('d-none');
+    await doLogin(nik, nokk);
+  });
+
+  // NAV
+  document.querySelectorAll('[data-view]').forEach(el => {
+    el.addEventListener('click', () => {
+      showView(el.dataset.view);
+      if (el.dataset.view === 'warga') loadWarga();
+      if (el.dataset.view === 'keluarga') loadKeluarga();
+      if (el.dataset.view === 'dashboard') loadStats();
+    });
+  });
+
+  // LOGOUT
+  $('btnLogout').addEventListener('click', doLogout);
+  $('btnLogout2').addEventListener('click', doLogout);
+
+  // PROFIL
+  $('btnProfileTop').addEventListener('click', openProfil);
+  $('btnProfileBottom').addEventListener('click', openProfil);
+
+  // TAMBAH
+  $('btnTambahWarga').addEventListener('click', () => openWargaForm(null));
+  $('btnTambahKeluarga').addEventListener('click', () => openKeluargaForm(null));
+
+  // SUBMIT
+  $('formWarga').addEventListener('submit', submitWarga);
+  $('formKeluarga').addEventListener('submit', submitKeluarga);
+  $('formStatus').addEventListener('submit', submitStatus);
+
+  // HAPUS
+  $('btnHapus').addEventListener('click', doDelete);
+
+  // ADD ANGGOTA from detail
+  $('btnAddAnggota').addEventListener('click', () => {
+    getModal('modalDetail').hide();
+    openWargaForm(null);
+    setTimeout(() => {
+      updateNokkOptions(state.detailNokk);
+      updateShdkOptions();
+    }, 250);
+  });
+
+  // SEX CHANGE → update SHDK
+  $('p_sex').addEventListener('change', updateShdkOptions);
+
+  // FILTER TABS
+  $('filterWarga').addEventListener('click', ev => {
+    const b = ev.target.closest('.tab-btn'); if (!b) return;
+    $('filterWarga').querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.warga.filter = b.dataset.filter; state.warga.page = 1;
+    loadWarga();
+  });
+  $('filterKeluarga').addEventListener('click', ev => {
+    const b = ev.target.closest('.tab-btn'); if (!b) return;
+    $('filterKeluarga').querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.keluarga.filter = b.dataset.filter; state.keluarga.page = 1;
+    loadKeluarga();
+  });
+
+  // PER PAGE
+  $('perPageWarga').addEventListener('change', ev => {
+    state.warga.perPage = parseInt(ev.target.value,10);
+    state.warga.page = 1; loadWarga();
+  });
+  $('perPageKeluarga').addEventListener('change', ev => {
+    state.keluarga.perPage = parseInt(ev.target.value,10);
+    state.keluarga.page = 1; loadKeluarga();
+  });
+
+  // SEARCH debounced
+  let tW, tK;
+  $('qWarga').addEventListener('input', ev => {
+    clearTimeout(tW);
+    tW = setTimeout(() => {
+      state.warga.q = ev.target.value.trim(); state.warga.page = 1; loadWarga();
+    }, 350);
+  });
+  $('qKeluarga').addEventListener('input', ev => {
+    clearTimeout(tK);
+    tK = setTimeout(() => {
+      state.keluarga.q = ev.target.value.trim(); state.keluarga.page = 1; loadKeluarga();
+    }, 350);
+  });
+
+  // EXCEL DOWNLOAD
+  document.querySelectorAll('[data-download]').forEach(btn => {
+    btn.addEventListener('click', () => downloadExcel(btn.dataset.download));
+  });
+  $('btnDownloadAll').addEventListener('click', () => downloadExcel('all'));
+
+  // SESSION RESTORE
+  await tryRestore();
+});
+</script>
+</body>
+</html>
